@@ -16,19 +16,17 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url))
 
 const rest = new REST().setToken(token)
 
-console.log(`Attempting to register commands with Discord's API`)
+console.log(`[discord] attempting to register commands with discord's api`)
 
 if (guild && token && client) {
-  console.log(`[discord] Tokens... OKAY!`)
+  console.log(`[discord] tokens are provided`)
 }
-
-console.log(`[discord] Working from ${__dirname}`)
 
 async function register(directory) {
   try {
     const data = await getCommands(resolve(__dirname, directory))
-    console.log(`[discord] getCommands(${__dirname}${directory})`, { data })
-    console.log(`[discord] Attempting to register ${data.commands.length} slash commands to [${guild}]!`)
+
+    console.log(`[discord] attempting to register ${data.commands.length} slash commands to [${guild}]!`)
 
     const registered = await rest.put(Routes.applicationGuildCommands(client, guild), { body: data.commands })
 
@@ -40,7 +38,6 @@ async function register(directory) {
     }
 
     console.log(`[discord] Successfully ${registered.length} slash commands to [${guild}]!`)
-    console.log(`[discord] \n`, { info })
 
     return info
   } catch (error) {
@@ -49,5 +46,3 @@ async function register(directory) {
 }
 
 const registration = await register('commands')
-
-console.log({ registration })
