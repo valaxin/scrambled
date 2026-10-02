@@ -70,14 +70,28 @@ export default (async () => {
 
     // * * * * * = every minute
     const jobname = 'weather'
-    const job = await cronjob(
-      true,
-      jobname,
-      client,
-      '* * * * *',
-      async () => { console.log(`[cronjob] [${Date.now()}] >> ${jobname}`)},
-      false
-    )
+    const jobs = [
+      await cronjob(
+        true,
+        jobname,
+        client,
+        '* * * * *',
+        async () => {
+          console.log(`[cronjob] [${Date.now()}] >> ${jobname}`)
+        },
+        false
+      ),
+      await cronjob(
+        true,
+        'another-job',
+        client,
+        '1/5 * * * *',
+        async () => {
+          console.log(`[cronjob] [${Date.now()}] >> 'another_job'`)
+        },
+        false
+      )
+    ]
 
     // return the discord client
     return client
