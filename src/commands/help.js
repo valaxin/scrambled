@@ -8,29 +8,27 @@ import client from '../client.js'
 import probe from '../utilites/probe.js'
 import getCommands from '../utilites/commands.js'
 
+/** @abstract -- provide information for using this software */
+
+const cmdsdir = resolve('src/commands')
 const sysinfo = await probe()
 
+const fields = {}
 const name = `help`
 const description = `print information about this bot, and some basics on how to use it`
 
-const fields = {}
-const data = new SlashCommandBuilder().setName(name).setDescription(description)
-
-// console.log(`[discord]`, name, sysinfo)
-
 export default {
-  data,
+  data: new SlashCommandBuilder().setName(name).setDescription(description),
   async execute(interaction) {
     try {
-      let commands = await getCommands(resolve('src/commands'))
-      const embed = new EmbedBuilder().setTitle(name).setDescription(description).setColor('Yellow')
+      let commands = await getCommands(cmdsdir)
+      let embed = new EmbedBuilder().setTitle(name).setDescription(description).setColor('Yellow')
       for (const cmd of commands.commands) {
         fields[cmd.name] = {
           name: `\`/${cmd.name}\``,
           value: cmd.description,
           inline: false,
         }
-
         embed.addFields(fields[cmd.name])
       }
 

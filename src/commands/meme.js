@@ -30,7 +30,7 @@ export default {
         'Damn son whered you find this',
         'Peak Cinema!',
         'fingers crossed!',
-        'Boooououoing!'
+        'Boooououoing!',
       ]
 
       let rmax = responses.length - 1

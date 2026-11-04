@@ -12,9 +12,9 @@ export const media = async function (key, options) {
     }
 
     // if ((options.skip = true && query.match(/(t{2}[0-9]{7})/g))) {
-      // if skip present and we provide imdb id
-      
-      // console.log('IMDB ID FOUND!')
+    // if skip present and we provide imdb id
+
+    // console.log('IMDB ID FOUND!')
 
     // }
 

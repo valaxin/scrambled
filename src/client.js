@@ -9,8 +9,8 @@ import { resolve } from 'path'
 import { Client, Collection, GatewayIntentBits } from 'discord.js'
 import getCommands from './utilites/commands.js'
 import connect from './database/connect.js'
-import cronjob from './utilites/cronjob.js';
-import { constants } from 'fs';
+import cronjob from './utilites/cronjob.js'
+import { registerCalendarSync } from './utilites/sync.js'
 
 /**
  * provide an IIFE responsible for starting a connection to discord's API.
@@ -24,7 +24,6 @@ import { constants } from 'fs';
 
 export default (async () => {
   try {
-
     // locate command files locally in expected `./commands` directory
     const __dirname = url.fileURLToPath(new URL('.', import.meta.url))
     const client = new Client({ intents: [GatewayIntentBits.Guilds] })
@@ -40,12 +39,18 @@ export default (async () => {
         console.log(`[discord] "/${command.data.name}" ok!`)
       } else {
         console.warn(`[discord] The command is missing a required "data" or "execute" property.`)
-        continue        
+        continue
       }
     }
 
     // connection to mongodb
-    await connect()
+    const db = {}
+    if (process.env.NODE_ENV === 'dev') {
+      db.connection = await connect('dev')
+    } else {
+      db.connection = await connect()
+    }
+
 
     // define a directory to hold our event handlers
     const eventsPath = resolve(__dirname, 'events')
@@ -71,6 +76,7 @@ export default (async () => {
     // * * * * * = every minute
     const jobname = 'weather'
     const jobs = [
+      registerCalendarSync(client, cronjob, '*/15 * * * *'),
       await cronjob(
         true,
         jobname,
@@ -79,7 +85,7 @@ export default (async () => {
         async () => {
           console.log(`[cronjob] [${Date.now()}] >> ${jobname}`)
         },
-        false
+        false,
       ),
       await cronjob(
         true,
@@ -89,8 +95,8 @@ export default (async () => {
         async () => {
           console.log(`[cronjob] [${Date.now()}] >> 'another_job'`)
         },
-        false
-      )
+        false,
+      ),
     ]
 
     // return the discord client

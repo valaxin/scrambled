@@ -1,8 +1,7 @@
 
-/.env
+.env
 node_modules
-/.DS_Store
-/.idea
-/src/.temp
-/.vscode
-/.notepad
+.DS_Store
+.vscode
+.notepad
+.mongo

@@ -11,21 +11,19 @@
     "start": "node src/client.js",
     "register": "node src/register.js",
     "remove": "node src/remove.js",
-    "dev": "NODE_ENV=dev DEBUG=* nodemon --watch bot --verbose --exec node src/client.js --trace-warnings --ignore bot/.temp/*"
+    "dev": "NODE_ENV=dev DEBUG=* nodemon --watch bot --verbose --exec node src/client.js --trace-warnings"
   },
   "overrides": {
     "undici": "^6.23.1"
   },
   "dependencies": {
-    "@retroachievements/api": "^2.10.0",
-    "axios": "^1.20.0",
     "bufferutil": "^4.1.0",
     "cron": "^4.4.0",
-    "discord.js": "^14.27.0",
-    "dotenv": "^17.4.2",
+    "discord.js": "^14.28.0",
+    "dotenv": "^18.0.9",
     "moment": "^2.31.0",
-    "mongoose": "^9.9.5",
-    "node-ical": "^0.27.1",
+    "mongoose": "^9.11.4",
+    "node-ical": "^0.27.3",
     "nodemon": "^3.1.14",
     "utf-8-validate": "^6.0.6"
   }

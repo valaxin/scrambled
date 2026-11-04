@@ -1,8 +1,7 @@
 import * as cron from 'cron'
 
-export default async function cronjob (start, name, client, expression, action, done) {
-
-  let unknownJobs = 0;
+export default async function cronjob(start, name, client, expression, action, done) {
+  let unknownJobs = 0
   if (!name) {
     unknownJobs++
     name = `untitled-cron-job-0${unknownJobs}`
@@ -11,14 +10,14 @@ export default async function cronjob (start, name, client, expression, action, 
   // we need discord client
   if (!client) {
     console.error('[cronjob] missing discord client')
-    return 2;
+    return 2
   }
 
   // we need cron expression validation
-  const validation = cron.validateCronExpression(expression);
+  const validation = cron.validateCronExpression(expression)
   if (!validation.valid) {
-	  console.error(`[cornjob] validation error: ${validation.error}`);
-    return 2;
+    console.error(`[cornjob] validation error: ${validation.error}`)
+    return 2
   }
 
   // action needs to exist and be a function
@@ -36,14 +35,15 @@ export default async function cronjob (start, name, client, expression, action, 
   // create the cronJob
   const job = new cron.CronJob(expression, action, done)
 
-  job.name = name;
+  job.name = name
 
   if (start) {
-    console.log(`[cronjob] starting "${name}" job, next run is in appox. ${Math.floor(cron.timeout(expression) / 1000)} seconds`)
+    console.log(
+      `[cronjob] starting "${name}" job, next run is in appox. ${Math.floor(cron.timeout(expression) / 1000)} seconds`,
+    )
     job.start()
   }
 
   // return the job
   return job
-
 }

@@ -2,7 +2,6 @@ import { resolve } from 'node:path'
 import { readdir, lstat } from 'fs/promises'
 
 async function loadCommandFile(filePath) {
-
   try {
     const module = await import(filePath)
     const command = module.default

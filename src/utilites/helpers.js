@@ -1,4 +1,4 @@
-export function stringToColor (str) {
+export function stringToColor(str) {
   try {
     if (!str) {
       throw new Error('missing string parameter')
