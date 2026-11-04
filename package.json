@@ -14,7 +14,8 @@
     "dev": "NODE_ENV=dev DEBUG=* nodemon --watch bot --verbose --exec node src/client.js --trace-warnings"
   },
   "overrides": {
-    "undici": "^6.23.1"
+    "undici": "^6.23.1",
+    "minimatch": "^11.0.1"
   },
   "dependencies": {
     "bufferutil": "^4.1.0",
