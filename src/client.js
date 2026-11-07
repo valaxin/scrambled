@@ -73,10 +73,12 @@ export default (async () => {
     // login to discord
     client.login(process.env.WUMPUS_TOKEN)
 
+    // ...
+    // ...
     // * * * * * = every minute
-    const jobname = 'weather'
+    const jobname = 'every minute'
     const jobs = [
-      registerCalendarSync(client, cronjob, '*/15 * * * *'),
+      registerCalendarSync(client, cronjob, '*/15 * * * *'), // <- cal job every 15 minutes
       await cronjob(
         true,
         jobname,
@@ -87,16 +89,16 @@ export default (async () => {
         },
         false,
       ),
-      await cronjob(
-        true,
-        'another-job',
-        client,
-        '1/5 * * * *',
-        async () => {
-          console.log(`[cronjob] [${Date.now()}] >> 'another_job'`)
-        },
-        false,
-      ),
+      // await cronjob(
+      //   true,
+      //   'another-job',
+      //   client,
+      //   '1/5 * * * *',
+      //   async () => {
+      //     console.log(`[cronjob] [${Date.now()}] >> 'another_job'`)
+      //   },
+      //   false,
+      // ),
     ]
 
     // return the discord client

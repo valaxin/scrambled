@@ -24,7 +24,7 @@ const CalendarEvent =
 
 export async function syncCalendar() {
   if (!ICS_URL) {
-    console.warn('[calendar-sync] Set CALENDAR_ICS_URL')
+    console.warn('[cronjob] > [calendar-sync] Set CALENDAR_ICS_URL')
     return
   }
 

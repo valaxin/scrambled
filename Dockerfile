@@ -1,4 +1,5 @@
-ARG NODE_VERSION=${NODE_VERSION}
+# not ideal...
+ARG NODE_VERSION=26
 
 FROM node:${NODE_VERSION}-alpine
 
