@@ -1,67 +1,63 @@
-import 'dotenv/config'
-import express from 'express'
-
-const app = express()
-
 import dotenv from 'dotenv'
 import express from 'express'
+import { resolve } from 'path'
 import { connect } from 'mongoose'
+import { Server } from 'socket.io'
 import logger from 'morgan'
-import { ExpressAuth } from '@auth/express'
-import GitHub from '@auth/express/providers/github'
+import * as locals from './public/manifest.json' with { type: 'json' }
+import { createServer } from 'http'
 
-import { mongoUsers, getAllUsers } from './routes/api/mongo/user.js'
-import { mysqlMovies, getAllMovies } from './routes/api/mysql/movies.js'
-import { employeesHandler, getAllEmployees } from './routes/api/mysql/employees.js'
+console.log(Object.keys(locals))
 
-import * as locals from './public/app.json' with { type: 'json' }
+dotenv.config({ path: '.env' })
 
-dotenv.config({ path: './../.env' })
-
-connect(process.env.MONGO_URL)
+// try {
+//   connect(process.env.MONGO_URL)
+// } catch (err) {
+//   console.error(err)
+// }
 
 const app = express()
+const server = createServer(app)
+
+const io = new Server(server);
+
 app.use(logger('dev'))
 app.use(express.json())
 app.use(express.static('public'))
+app.set('io', io)
 app.set('trust proxy', true)
 app.set('view engine', 'pug')
+app.set('views', resolve('./src/web/views'))
 
-app.use('/auth/{*splat}', ExpressAuth({ providers: [GitHub] }))
+app.use(express.static(resolve('./src/web/public')))
 
-app.get('/', async (req, res, next) => {
-  res.render('index', {
-    title: `magenta`,
-    subtitle: `simple little javascript app`,
-  })
+io.on("connection", (socket) => {
+  console.log("Client connected");
+  socket.on("disconnect", () => console.log("Client disconnected"));
+});
+
+
+app.get('/', async (req, res) => {
+  try {
+    res.render('index')
+  } catch (err) {
+    res.status(500).send(err)
+  }
 })
 
-app.get('/locals', async (req, res) => {
-  res.json(locals)
+app.get('/internals', async (req, res) => {
+  try {
+    res.json(locals)
+  } catch (err) {
+    res.status(500).send(err)
+  }
 })
 
-//
-
-app.get('/movies', getAllMovies, async (req, res, next) => {
-  res.render('index', { movies: req.movies })
-})
-
-app.get('/users', getAllUsers, async (req, res, next) => {
-  res.render('index', { users: req.users })
-})
-
-app.use('/api/v1/users', mongoUsers)
-app.use('/api/v1/movies', mysqlMovies)
-// app.use('/api/v1/employees', employeesHandler)
-
-app.listen(3000, (err) => {
-  if (err) console.log(err)
-})
-
-app.listen(process.env.SERVER_HOST, process.env.SERVER_PORT, (err) => {
+server.listen(process.env.SERVER_PORT, (err) => {
   if (err) {
     console.error(err)
   } else {
-    console.log(`[express] listeneing on http://${process.env.SERVER_HOST}:${process.env.PORT}/`)
+    console.log(`[express] listeneing on http://${process.env.HOSTNAME}:${process.env.SERVER_PORT}/`)
   }
 })
