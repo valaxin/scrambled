@@ -20,7 +20,7 @@ dotenv.config({ path: '.env' })
 const app = express()
 const server = createServer(app)
 
-const io = new Server(server);
+const io = new Server(server)
 
 app.use(logger('dev'))
 app.use(express.json())
@@ -32,11 +32,12 @@ app.set('views', resolve('./src/web/views'))
 
 app.use(express.static(resolve('./src/web/public')))
 
-io.on("connection", (socket) => {
-  console.log("Client connected");
-  socket.on("disconnect", () => console.log("Client disconnected"));
-});
+io.on('connection', (socket) => {
+  console.log('Client connected')
+  socket.on('disconnect', () => console.log('Client disconnected'))
+})
 
+// basic routes
 
 app.get('/', async (req, res) => {
   try {
@@ -52,6 +53,41 @@ app.get('/internals', async (req, res) => {
   } catch (err) {
     res.status(500).send(err)
   }
+})
+
+// api routes
+
+app.post('/gif', async (req, res) => {
+  try {
+
+    // a little validation
+    // ...
+    // are the keys we want present?
+    // are they the right types? <source:string> <timeout:number>
+    // is timeout below zero?
+    if (Object.keys(req.body).includes('source' && 'timeout')) {
+      if (typeof req.body.source == 'string' && typeof req.body.timeout == 'number') {
+        if (req.body.timeout < 0) {
+          // ...
+          req.body.timeout = 1000
+        }
+        
+        // send event to ALL clients
+        io.emit('canvas-gif', { source: req.body.source, timeout: req.body.timeout })
+      }
+    }
+
+    // ... 
+    console.log('emitting canvas event...')
+    res.send(200)
+  } catch (err) {
+    console.error(err)
+    send(500)
+  }
+})
+
+io.on('pong', (e) => {
+  io.emit('ping')
 })
 
 server.listen(process.env.SERVER_PORT, (err) => {
