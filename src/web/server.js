@@ -65,15 +65,17 @@ app.post('/gif', async (req, res) => {
     // are the keys we want present?
     // are they the right types? <source:string> <timeout:number>
     // is timeout below zero?
-    if (Object.keys(req.body).includes('source' && 'timeout')) {
-      if (typeof req.body.source == 'string' && typeof req.body.timeout == 'number') {
-        if (req.body.timeout < 0) {
-          // ...
-          req.body.timeout = 1000
-        }
+    if (req.body) {
+      if (Object.keys(req.body).includes('source' && 'timeout')) {
+        if (typeof req.body.source == 'string' && typeof req.body.timeout == 'number') {
+          if (req.body.timeout < 0) {
+            // ...
+            req.body.timeout = 1000
+          }
         
-        // send event to ALL clients
-        io.emit('canvas-gif', { source: req.body.source, timeout: req.body.timeout })
+          // send event to ALL clients
+          io.emit('canvas-gif', { source: req.body.source, timeout: req.body.timeout })
+        }
       }
     }
 
@@ -82,7 +84,7 @@ app.post('/gif', async (req, res) => {
     res.send(200)
   } catch (err) {
     console.error(err)
-    send(500)
+    res.send(500)
   }
 })
 
