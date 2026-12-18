@@ -10,6 +10,7 @@ const atlas = {
 
 // connect
 export default async function connect(useRemote) {
+  console.log(encodeURI(`${atlas.protocol}${atlas.user}${atlas.address}`))
   try {
     if (useRemote) {
       await mongoose.connect(encodeURI(`${atlas.protocol}${atlas.user}${atlas.address}`), {})

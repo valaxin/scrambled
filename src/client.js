@@ -10,7 +10,7 @@ import { Client, Collection, GatewayIntentBits } from 'discord.js'
 import getCommands from './utilites/commands.js'
 import connect from './database/connect.js'
 import cronjob from './utilites/cronjob.js'
-import { registerCalendarSync } from './utilites/sync.js'
+import { registerCalendarSync } from './utilites/sync-calendar.js'
 
 /**
  * provide an IIFE responsible for starting a connection to discord's API.

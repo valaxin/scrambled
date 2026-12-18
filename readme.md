@@ -21,7 +21,7 @@ git clone https://github.com/valaxin/castle.git
 cd ./castle
 
 # script wrapper
-./run.sh dev
+./run.sh bot
 
 # or manually...
 
@@ -36,14 +36,14 @@ npm run dev
 
 ```
 
-structure
+## structure
 
-application entry point is `./src/client.js`, it's purpose is to establish connection to the discord api, and provide an interface to define commands and behavour on events within the chat.
+application entry point is `./src/client.js`, it's purpose is to establish connection to the discord api, and provide an interface to define commands and behavour on events within the chat. an `.env` file at the project root is required, see the `.env.default` for insight.
 
-an `.env` file at the project root is required, see the `.env.default` for insight into the values needed.
+our bot entry point is `./src/client.js`
 
+our server entry point is `./src/web/server.js`
 
 ## License
 
 Released under the MIT license.
-

@@ -1,5 +1,5 @@
 import cronjob from './cronjob.js'
-import client from '../client.js'
+// import client from '../client.js'
 
 // args:// 
 // -------
@@ -18,7 +18,7 @@ const action = function () {
 export default await cronjob(
   true,
   jobname,
-  client,
+  'client',
   '* * * * *',
   async () => {},
   false,
