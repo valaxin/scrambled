@@ -15,10 +15,16 @@ const embed = new EmbedBuilder().setTitle(name)
 export default {
   data,
   async execute(interaction) {
+    await interaction.deferReply()
+
     try {
       const meme = {}
       meme.request = await fetch('https://meme-api.com/gimme', { headers: { Content: 'application/json' } })
       meme.json = await meme.request.json()
+
+      if (!meme.request.ok) {
+        throw new Error('[discord] unable to connect to api')
+      }
 
       const userUrl = `https://reddit.com/u/${meme.json.author}`
       const sourceUrl = `https://reddit.com/r/${meme.json.subreddit}`
@@ -46,12 +52,12 @@ export default {
           `${responses[fint]}\n\nPosted by [**u/${meme.json.author}**](${userUrl}) to the [**r/${meme.json.subreddit}**](${sourceUrl}) subreddit, acheiving **${meme.json.ups}** upvotes.\n\n[**visit here**](${meme.json.postLink})`,
         )
         .setColor(color)
-      await interaction.reply({
+      await interaction.editReply({
         embeds: [embed],
         flags: '',
       })
     } catch (error) {
-      console.log(`oops! error with ${name} command`, error)
+      await interaction.editReply({ content: `${name} command has produced an error` })
     }
   },
 }

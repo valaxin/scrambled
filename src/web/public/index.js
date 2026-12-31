@@ -3,11 +3,9 @@
   'use strict'
 
   const canvas = document.getElementById('canvas')
-
-  // connect the websocket to localhost
   const socket = io('http://localhost:3000') 
 
-  // handle socket events
+  // handle incoming socket events
   socket.on('canvas-gif', data => {
     
     // create image element
