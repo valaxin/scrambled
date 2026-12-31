@@ -1,28 +1,28 @@
+'use strict'
+
 import 'dotenv/config'
 import mongoose from 'mongoose'
 
-// define data constants remote db
 const atlas = {
   protocol: 'mongodb+srv://',
   user: `${process.env.DB_USER}:${process.env.DB_PASS}`,
   address: `@${process.env.DB_ADDRESS}`,
 }
 
-// connect
+const connectRemoteSuccess = `[mongodb] logged into "${process.env.DB_ADDRESS.split('/')[0]}" as "${process.env.DB_USER}"`
+const connectLocalSuccess = `[mongodb] logged into "${process.env.MONGO_DATABASE}:${process.env.MONGO_PORT}" as "${process.env.MONGO_USER}"`
+
 export default async function connect(useRemote) {
-  console.log(encodeURI(`${atlas.protocol}${atlas.user}${atlas.address}`))
   try {
     if (useRemote) {
       await mongoose.connect(encodeURI(`${atlas.protocol}${atlas.user}${atlas.address}`), {})
-      console.log(`[mongodb] logged into "${process.env.DB_ADDRESS.split('/')[0]}" as "${process.env.DB_USER}"`)
+      console.log(connectRemoteSuccess)
     } else {
       await mongoose.connect(encodeURI(process.env.MONGO_URL), {})
-      console.log(
-        `[mongodb] logged into "${process.env.MONGO_DATABASE}:${process.env.MONGO_PORT}" as "${process.env.MONGO_USER}"`,
-      )
+      console.log(connectLocalSuccess)
     }
-  } catch (err) {
-    console.error('[mongodb] inital connect error:', err.message)
+  } catch (error) {
+    console.error('[mongodb] inital connection error:', error)
     return false
   }
 }

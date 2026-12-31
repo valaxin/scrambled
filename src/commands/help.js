@@ -4,11 +4,9 @@ import { resolve } from 'path'
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js'
 import moment from 'moment'
 
-import client from '../client.js'
+// import client from '../client.js'
 import probe from '../utilites/probe.js'
 import getCommands from '../utilites/commands.js'
-
-/** @abstract -- provide information for using this software */
 
 const cmdsdir = resolve('src/commands')
 const sysinfo = await probe()
@@ -20,24 +18,43 @@ const description = `print information about this bot, and some basics on how to
 export default {
   data: new SlashCommandBuilder().setName(name).setDescription(description),
   async execute(interaction) {
+    await interaction.deferReply()
+
     try {
-      let commands = await getCommands(cmdsdir)
-      let embed = new EmbedBuilder().setTitle(name).setDescription(description).setColor('Yellow')
-      for (const cmd of commands.commands) {
-        fields[cmd.name] = {
-          name: `\`/${cmd.name}\``,
-          value: cmd.description,
-          inline: false,
-        }
-        embed.addFields(fields[cmd.name])
+      // get the authority of the user from userID ?
+      const user = {
+        id: interaction.user.id,
+        name: `${interaction.user.username} (${interaction.member.nickname})`,
+        isOwner: interaction.member.guild.ownerId === interaction.user.id,
       }
 
-      await interaction.reply({
+      // collect commands
+      const commands = await getCommands(cmdsdir)
+      const embed = new EmbedBuilder().setTitle(name).setDescription(description).setColor('Yellow')
+      for (const command of commands.commands) {
+        fields[command.name] = {
+          name: `\`/${command.name}\``,
+          value: command.description,
+          inline: false,
+        }
+        // add to embed
+        embed.addFields(fields[command.name])
+      }
+
+      // is the owner here?
+      if (user.isOwner) {
+        console.log({ sysinfo })
+      }
+
+      await interaction.editReply({
         embeds: [embed],
         flags: MessageFlags.Ephemeral,
       })
     } catch (error) {
-      console.log(`oops! error with the ${name} command`, error)
+      console.error(`[discord] oops! error with the ${name} command`, error)
+      await interaction.editReply({
+        content: `/${name} has failed...\n${error.message}`,
+      })
     }
   },
 }

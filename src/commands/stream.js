@@ -10,6 +10,7 @@ const name = 'stream'
 const description = 'ya streamin\' or wah'
 
 const color = stringToColor(`${name}+${description}`)
+
 const embed = new EmbedBuilder()
   .setTitle(name)
   .setDescription(description)
@@ -29,11 +30,22 @@ const embed = new EmbedBuilder()
 // exports the slash command as 'data'
 // exports the methods used as 'execute'
 
+try {
+
+  // ... 
+
+} catch (error) {
+  throw new Error(error)
+}
+
 export default {
   data: new SlashCommandBuilder()
     .setName(name)
     .setDescription(description),
   async execute(interaction) {
+
+    await interaction.deferReply()
+
     try {
       embed,
       await interaction.reply({

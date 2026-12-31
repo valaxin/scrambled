@@ -5,7 +5,7 @@
 import 'dotenv/config'
 import * as url from 'url'
 import { readdir } from 'fs/promises'
-import { resolve } from 'path'
+import path, { resolve } from 'path'
 import { Client, Collection, GatewayIntentBits } from 'discord.js'
 import getCommands from './utilites/commands.js'
 import connect from './database/connect.js'
@@ -14,25 +14,28 @@ import { registerCalendarSync } from './utilites/sync-calendar.js'
 
 /**
  * provide an IIFE responsible for starting a connection to discord's API.
- * - define our intents
+ * - [1] define our intents
  * - define our commands
  * - define our events
- * - make the connection
+ * - make the db connection
+ * - make the discord connection
  * - start cron engine
  * returns a client object
  */
 
+const setupCommands = async (input, output) => {}
+
+
 export default (async () => {
   try {
-    // locate command files locally in expected `./commands` directory
+    
     const __dirname = url.fileURLToPath(new URL('.', import.meta.url))
-    const client = new Client({ intents: [GatewayIntentBits.Guilds] })
     const commands = await getCommands(resolve(__dirname, 'commands'))
-
-    // create a new collection for these commands
+    
+    const client = new Client({ intents: [GatewayIntentBits.Guilds] })
+    
     client.commands = new Collection()
 
-    // iterate over each command setting it into the new collection
     for (const command of commands.files) {
       if ('data' in command && 'execute' in command) {
         client.commands.set(command.data.name, command)
@@ -43,16 +46,14 @@ export default (async () => {
       }
     }
 
-    // connection to mongodb
+    // object and a connection to mongodb
     const db = {}
-    if (process.env.NODE_ENV === 'dev') {
-      db.connection = await connect('dev')
-    } else {
-      db.connection = await connect()
-    }
+    process.env.NODE_ENV === 'dev'
+      ? db.connection = await connect('dev') 
+      : db.connection = await connect()
 
 
-    // define a directory to hold our event handlers
+    // define a directory that holds our event handlers
     const eventsPath = resolve(__dirname, 'events')
     const eventsContent = await readdir(eventsPath)
     const eventsFiles = eventsContent.filter((file) => file.endsWith('.js'))

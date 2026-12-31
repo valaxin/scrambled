@@ -20,14 +20,17 @@ export default {
     .setName(name)
     .setDescription(description),
   async execute(interaction) {
+    await interaction.deferReply()
     try {
       embed,
-      await interaction.reply({
+      await interaction.editReply({
         embeds: [embed],
         flags: '',
       })
     } catch (error) {
-      console.log(`[discord] OOPS! Error with "${name}" command.`, error)
+      await interaction.editReply({
+        content: `${name} slash command has failed: ${error.message}`
+      })
       return error
     }
   },
